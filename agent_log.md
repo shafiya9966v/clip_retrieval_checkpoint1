@@ -31,3 +31,19 @@ frames for all 13 queries before and after.
 
 **Decision:** Kept the crops: Q04 and Q06 were fixed. Recorded Q10 as a
 regression, with about 2x indexing time and higher query latency.
+
+---
+
+## Checkpoint 3
+
+**Instruction:** Reject requests that have no matching evidence.
+
+**Check:** Scored 12 separate calibration requests with CLIP, then with a small
+vision-language model on the top 3 frames.
+
+**Decision:** CLIP scores overlapped, so used the verifier with a 0.04 cut-off,
+fixed before evaluation. It removed 7 false matches but lost Q06 and Q08, and
+made queries much slower.
+
+**Also tried after Checkpoint 2:** averaging the whole-frame score with the best
+crop score. It recovered Q10 but broke Q04 and Q05, so it was rejected.

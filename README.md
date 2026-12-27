@@ -42,8 +42,7 @@ sides of wide frames. QuickGELU is enabled to match the OpenAI weights.
 ## Score
  
 `score` is the cosine similarity between the query and the best frame. It is a
-ranking score, not a probability. All queries return `FOUND` unless
-`--min-score` is set.
+ranking score, not a probability. Since Checkpoint 3 a verifier can return `NOT_FOUND` (see below).
  
 ## Weak result: Q05
  
@@ -135,3 +134,34 @@ Files: `results/` holds both answer sets, contact sheets and top-5 rankings.
 `rank.py` is for evaluation only and is not used by `search`.
 Test: `python -m unittest discover -s tests`. It checks that the crops cover
 the frame and enlarge a small object. It does not test CLIP accuracy.
+
+## Checkpoint 3: when search returns nothing
+
+**Rule:** CLIP picks the 3 best frames. SmolVLM-500M-Instruct is asked whether
+each shows the request. If the highest probability of "Yes" is below 0.04, the
+answer is `NOT_FOUND`; otherwise CLIP's top frame is returned.
+
+**How it was chosen:** on 12 separate calibration requests (`CALIBRATION.md`),
+and committed before running Q01-Q20. A CLIP score cut-off was tried first and
+rejected, because present and absent scores overlapped.
+
+Verdicts come from viewing the returned frames. Q14, Q16, Q18 and Q20 were
+confirmed absent, and Q19 present (V4, about 50s), by watching the videos.
+
+| All 20 queries | Baseline | With rejection |
+|---|---|---|
+| Correct answers | 9 | 11 |
+| Correct frames returned | 9 | 7 |
+| False matches | 11 | 4 |
+
+- Absent requests correctly rejected: Q14, Q16, Q18, Q20.
+- Wrong frames also rejected: Q11, Q12, Q19 (Q19's event does exist).
+- Genuine matches lost: Q06, Q08.
+- False matches still accepted: Q01, Q10, Q13, Q15.
+
+**Cost:** warm query latency rose from about 62 ms to about 55 s on CPU.
+Indexing took 164.8 s and the index is 43,109 KB, because it now stores
+larger frames for the verifier. The first search downloads about 1 GB.
+
+**Limits:** the calibration set is small and its absent examples were easier
+than near-matches. The cut-off was not changed after seeing these results.
