@@ -58,17 +58,20 @@ def cmd_index(args: argparse.Namespace) -> None:
             print(f"[index] WARNING: no frames sampled from {video_id}", file=sys.stderr)
             continue
 
-        images = [f.image_bgr for f in frames]
+        images = [v for f in frames for v in embedder.make_views(f.image_bgr)]
         embs = embedder.embed_images(clip, images, batch_size=args.batch_size)
+        n = embedder.VIEWS_PER_FRAME
 
-        for f, emb in zip(frames, embs):
-            all_embeddings.append(emb)
-            all_meta.append({
-                "video_id": f.video_id,
-                "frame_index": f.frame_index,
-                "timestamp_s": round(f.timestamp_s, 3),
-                "pts_source": f.pts_source,
-            })
+        for i, f in enumerate(frames):
+            # one row per view; search takes the best row, so no search change
+            for emb in embs[i * n:(i + 1) * n]:
+                all_embeddings.append(emb)
+                all_meta.append({
+                    "video_id": f.video_id,
+                    "frame_index": f.frame_index,
+                    "timestamp_s": round(f.timestamp_s, 3),
+                    "pts_source": f.pts_source,
+                })
             thumbs[(f.video_id, f.frame_index)] = f.image_bgr
 
         total_frames += len(frames)

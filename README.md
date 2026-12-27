@@ -1,4 +1,4 @@
-﻿# CLIP semantic video frame retrieval (Checkpoint 1)
+# CLIP semantic video frame retrieval (Checkpoint 1)
  
 Finds a described moment across silent videos. Each video is indexed once.
 A query's CLIP text embedding is compared with the stored frame embeddings.
@@ -57,7 +57,7 @@ Explanation: the centre crop removed part of the scene. This can be tested by
 running the search with and without padding. CLIP still does not understand
 "after" or walking direction.
  
-## Metrics
+## Metrics (Checkpoint 1, two videos)
  
 | Metric | Value |
 |---|---|
@@ -85,5 +85,53 @@ requirements.txt
 ## Libraries
  
 Uses `open_clip` and `opencv-python`. Built with help from a coding agent.
- 
 
+## Checkpoint 2: search for details (four videos)
+
+**Change:** each frame is embedded as the whole frame plus 6 overlapping crops
+(3x2 grid). A frame's score is the best of its 7 views, so `score` is now the
+highest cosine similarity among them.
+
+**Investigated miss (Q06, camouflage backpack):** the baseline returned a gym
+frame with no backpack. The evidence frame (V1, 4s) ranked 134 of 240. My
+explanation was that a small object barely affects a whole-frame embedding.
+After the change it ranked 60 of 240, and the returned frame (V1, 52s) shows
+the backpack. The prediction was written first, in `PREDICTION.md`.
+
+Correct answers, judged by viewing the returned frames:
+before 7 of 13, after 8 of 13.
+
+| Query | Before | After |
+|---|---|---|
+| Q01 waiting area | wrong | wrong |
+| Q02 bus | correct | correct |
+| Q03 cyclist | correct | correct |
+| Q04 pink bench | wrong | correct |
+| Q05 pedestrian | correct | correct |
+| Q06 backpack | wrong | correct |
+| Q07 hydrant | correct | correct |
+| Q08 dispensers | correct | correct |
+| Q09 snacks | correct | correct |
+| Q10 red top left of chairs | correct | wrong (regression) |
+| Q11 bending, high bun | wrong | wrong |
+| Q12 reaching for drinks | wrong | wrong |
+| Q13 getting up | wrong | wrong |
+
+**Regression (Q10):** the returned person is among the chairs, not left of the
+whole block. A likely cause is that a crop shows only part of the chair block,
+so "left of the entire block" cannot be judged from it. This is not yet tested.
+
+**Still failing:** Q11 to Q13 describe actions, and single frames with CLIP do
+not capture them reliably. Q01 is still matched to the gym.
+
+| Cost (240 frames) | Before | After |
+|---|---|---|
+| Vectors | 240 | 1680 |
+| Indexing time | 83.7 s | 162.7 s |
+| Index size | 3,768 KB | 6,811 KB |
+| Warm query latency | about 61 ms | about 100 ms |
+
+Files: `results/` holds both answer sets, contact sheets and top-5 rankings.
+`rank.py` is for evaluation only and is not used by `search`.
+Test: `python -m unittest discover -s tests`. It checks that the crops cover
+the frame and enlarge a small object. It does not test CLIP accuracy.

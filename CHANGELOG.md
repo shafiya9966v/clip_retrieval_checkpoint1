@@ -8,3 +8,7 @@ Nothing yet — this file will be updated as new checkpoint requirements
 arrive and the code is extended to meet them.
 
 - Saved thumbnails at 320x180 to reduce index size.
+
+## Checkpoint 2
+- Embed the whole frame plus 6 overlapping crops; score is the best view.
+- Added a test, `rank.py` for evaluation, and before/after results.

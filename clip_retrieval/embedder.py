@@ -93,3 +93,15 @@ def embed_text(clip: ClipHandles, text: str) -> np.ndarray:
     feats = clip.model.encode_text(tokens)
     feats = feats / feats.norm(dim=-1, keepdim=True)
     return feats.cpu().numpy().astype(np.float32)[0]
+
+
+VIEWS_PER_FRAME = 7  # the whole frame plus a 3x2 grid of overlapping crops
+
+
+def make_views(image_bgr: np.ndarray) -> list[np.ndarray]:
+    """Whole frame first, then crops, so small objects get more pixels."""
+    h, w = image_bgr.shape[:2]
+    cw, ch = w // 2, round(h * 0.6)
+    xs = [0, (w - cw) // 2, w - cw]
+    ys = [0, h - ch]
+    return [image_bgr] + [image_bgr[y:y + ch, x:x + cw] for y in ys for x in xs]

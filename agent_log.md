@@ -18,4 +18,16 @@ on the contact sheet.
  
 **Decision:** Kept padding. Q05 moved to t=49s, showing a pedestrian with no
 bus or bicycle, and Q01-Q04 still looked correct.
- 
+
+---
+
+## Checkpoint 2
+
+**Instruction:** Run the unchanged baseline on all four videos, then add
+overlapping crops to help with small objects.
+
+**Check:** Compared the rank of the Q06 evidence frame and viewed the returned
+frames for all 13 queries before and after.
+
+**Decision:** Kept the crops: Q04 and Q06 were fixed. Recorded Q10 as a
+regression, with about 2x indexing time and higher query latency.
