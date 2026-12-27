@@ -33,3 +33,6 @@ sandbox_shim.py
 *.env
 .env
 credentials.json
+
+temporal.py
+check_q05.py
