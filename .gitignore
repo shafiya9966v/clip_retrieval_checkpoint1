@@ -6,6 +6,7 @@ videos/*.mov
 videos/*.mkv
 videos/*.avi
 videos/*.webm
+index/
 
 # Python
 __pycache__/
