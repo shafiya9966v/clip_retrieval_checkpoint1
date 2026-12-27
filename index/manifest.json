@@ -1,0 +1,27 @@
+{
+  "manifest_version": 1,
+  "model_name": "ViT-B-32",
+  "pretrained_tag": "openai",
+  "embedding_dim": 512,
+  "dtype": "float32",
+  "normalize": true,
+  "video_ids": [
+    "V1",
+    "V2"
+  ],
+  "per_video_fps": {
+    "V1": 1.0,
+    "V2": 1.0
+  },
+  "per_video_fps_reason": {
+    "V1": "default base fps (1.0) for a clip of ordinary length",
+    "V2": "default base fps (1.0) for a clip of ordinary length"
+  },
+  "total_frames": 120,
+  "device_used": "cpu",
+  "indexing_time_s": 40.412,
+  "torch_version": "2.16.0+cpu",
+  "open_clip_version": "4.3.0",
+  "python_version": "3.12.3",
+  "created_at_utc": "2026-12-27T08:54:44.358465+00:00"
+}

@@ -1,0 +1,34 @@
+# Real assessment footage — never commit the actual MP4s.
+# (demo_fixtures/ holds small synthetic placeholder clips used only to
+# prove the pipeline runs end-to-end; those ARE committed, see its README.)
+videos/*.mp4
+videos/*.mov
+videos/*.mkv
+videos/*.avi
+videos/*.webm
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Model weight caches (open_clip / huggingface_hub)
+.cache/
+~/.cache/
+*.pt
+*.bin
+*.safetensors
+
+# OS / editor noise
+.DS_Store
+.idea/
+.vscode/
+
+# Sandbox-only dev helper — not part of the submission interface
+sandbox_shim.py
+
+# Secrets
+*.env
+.env
+credentials.json
