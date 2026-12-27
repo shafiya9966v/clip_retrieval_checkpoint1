@@ -40,3 +40,5 @@ check_q05.py
 checks/
 
 index_after/
+
+.venv/

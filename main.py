@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from clip_retrieval import embedder, index_io, sampler
 from clip_retrieval.contact_sheet import build_contact_sheet
+from clip_retrieval.verifier import THRESHOLD, Verifier
 
 
 def cmd_index(args: argparse.Namespace) -> None:
@@ -121,6 +122,8 @@ def cmd_search(args: argparse.Namespace) -> None:
 
     clip = embedder.load_clip(model_name=manifest.model_name, pretrained=manifest.pretrained_tag, device=args.device)
 
+    verifier = Verifier()
+
     with open(args.queries) as f:
         queries = json.load(f)
 
@@ -142,10 +145,22 @@ def cmd_search(args: argparse.Namespace) -> None:
 
         meta = frames_meta[best_idx]
 
-        if args.min_score is not None and best_score < args.min_score:
-            status = "NOT_FOUND"
-        else:
-            status = "FOUND"
+        top = []  # the 3 best distinct frames according to CLIP
+        for i in np.argsort(-sims):
+            m = frames_meta[int(i)]
+            key = (m["video_id"], m["frame_index"])
+            if key not in top:
+                top.append(key)
+            if len(top) == 3:
+                break
+        p = max(verifier.p_yes(os.path.join(args.index, "frames", v, f"{n}.jpg"), qtext)
+                for v, n in top)
+        latency_s = time.time() - t0
+        latencies[-1] = latency_s
+        print(f"[search] {qid}: verifier p_yes={p:.3f}")
+
+        too_low = args.min_score is not None and best_score < args.min_score
+        status = "NOT_FOUND" if too_low or p < THRESHOLD else "FOUND"
 
         answer = {
             "id": qid,
@@ -154,8 +169,8 @@ def cmd_search(args: argparse.Namespace) -> None:
             "time_s": meta["timestamp_s"],
             "score": round(best_score, 4),
         }
-        answers.append(answer)
-        contact_sheet_entries.append({**answer, "frame_index": meta["frame_index"]})
+        answers.append(answer if status == "FOUND" else {"id": qid, "status": status})
+        contact_sheet_entries.append({**answers[-1], "frame_index": meta["frame_index"]})
 
         print(f"[search] {qid}: {status} video={meta['video_id']} t={meta['timestamp_s']}s "
               f"score={best_score:.4f} latency={latency_s*1000:.1f}ms")

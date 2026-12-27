@@ -75,6 +75,14 @@ def write_index(
         for (video_id, frame_index), img_bgr in thumbs.items():
             vdir = os.path.join(thumb_root, video_id)
             os.makedirs(vdir, exist_ok=True)
+            fdir = os.path.join(out_dir, "frames", video_id)  # for the verifier
+            os.makedirs(fdir, exist_ok=True)
+            h, w = img_bgr.shape[:2]
+            scale = min(1.0, 1024 / max(h, w))
+            large = cv2.resize(img_bgr, (round(w * scale), round(h * scale)),
+                               interpolation=cv2.INTER_AREA)
+            cv2.imwrite(os.path.join(fdir, f"{frame_index}.jpg"), large,
+                        [cv2.IMWRITE_JPEG_QUALITY, 90])
             small = cv2.resize(img_bgr, (320, 180), interpolation=cv2.INTER_AREA)
             cv2.imwrite(os.path.join(vdir, f"{frame_index}.jpg"), small,
                         [cv2.IMWRITE_JPEG_QUALITY, 80])
