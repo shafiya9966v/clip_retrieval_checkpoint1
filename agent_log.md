@@ -47,3 +47,14 @@ made queries much slower.
 
 **Also tried after Checkpoint 2:** averaging the whole-frame score with the best
 crop score. It recovered Q10 but broke Q04 and Q05, so it was rejected.
+
+---
+
+## Checkpoint 4
+
+**Instruction:** Make repeated search faster without changing answers.
+
+**Check:** Unit test comparing early stopping with checking all frames, then a
+3-pass benchmark before and after, comparing answer files.
+
+**Decision:** Kept early stopping. Answers were identical.

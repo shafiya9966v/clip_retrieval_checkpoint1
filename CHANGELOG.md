@@ -17,3 +17,7 @@ arrive and the code is extended to meet them.
 - `search` returns NOT_FOUND when the verifier does not confirm the request.
 - The index stores larger frames for the verifier.
 - Added transformers and num2words to requirements.
+
+## Checkpoint 4
+- Verification stops at the first frame that passes.
+- Added `bench.py`, a test and `REPORT.md`.

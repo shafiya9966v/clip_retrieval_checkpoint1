@@ -165,3 +165,7 @@ larger frames for the verifier. The first search downloads about 1 GB.
 
 **Limits:** the calibration set is small and its absent examples were easier
 than near-matches. The cut-off was not changed after seeing these results.
+
+## Checkpoint 4
+See `REPORT.md` for timings and failure analyses. Benchmark:
+`python bench.py <name>` (needs `all_public.json` and an index in `index_cp3`).
