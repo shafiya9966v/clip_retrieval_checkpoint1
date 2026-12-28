@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from clip_retrieval import embedder, index_io, sampler
 from clip_retrieval.contact_sheet import build_contact_sheet
+from clip_retrieval.early_stop import check_until_pass
 from clip_retrieval.verifier import THRESHOLD, Verifier
 
 
@@ -153,11 +154,13 @@ def cmd_search(args: argparse.Namespace) -> None:
                 top.append(key)
             if len(top) == 3:
                 break
-        p = max(verifier.p_yes(os.path.join(args.index, "frames", v, f"{n}.jpg"), qtext)
-                for v, n in top)
+        p, checks = check_until_pass(
+            lambda k: verifier.p_yes(
+                os.path.join(args.index, "frames", k[0], f"{k[1]}.jpg"), qtext),
+            top, THRESHOLD)
         latency_s = time.time() - t0
         latencies[-1] = latency_s
-        print(f"[search] {qid}: verifier p_yes={p:.3f}")
+        print(f"[search] {qid}: verifier p_yes={p:.3f} checks={checks}")
 
         too_low = args.min_score is not None and best_score < args.min_score
         status = "NOT_FOUND" if too_low or p < THRESHOLD else "FOUND"
